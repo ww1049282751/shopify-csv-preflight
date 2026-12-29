@@ -1,0 +1,51 @@
+{
+  "name": "shopify-csv-preflight",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI preflight validator for Shopify and WooCommerce supplier CSV files. Catches Excel 1.23E+11 barcode corruption, stripped leading zeros, $0.00 price bugs, duplicate SKUs, UTF-8 BOM/malformed quotes, formula injection, and missing image/inventory issues before import.",
+  "type": "module",
+  "bin": {
+    "shopify-csv-preflight": "./bin/cli.mjs"
+  },
+  "main": "./src/validators.mjs",
+  "exports": {
+    ".": "./src/validators.mjs",
+    "./parser": "./src/csv-parser.mjs",
+    "./reporter": "./src/reporter.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "samples/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/preflight.test.mjs",
+    "demo": "node bin/cli.mjs samples/broken-supplier-feed.csv",
+    "demo:clean": "node bin/cli.mjs samples/clean-shopify-feed.csv"
+  },
+  "keywords": [
+    "shopify",
+    "woocommerce",
+    "csv",
+    "ecommerce",
+    "barcode",
+    "upc",
+    "ean",
+    "data-validation",
+    "preflight",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ww1049282751/shopify-csv-preflight.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ww1049282751/shopify-csv-preflight/issues"
+  },
+  "homepage": "https://github.com/ww1049282751/shopify-csv-preflight#readme",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,5 @@
+Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Barcode,Variant Price,Variant Compare At Price,Cost per item,Variant Inventory Qty,Image Src
+classic-canvas-tote,Classic Canvas Tote,Color,Natural,TOTE-NAT-01,036000291452,28.00,35.00,11.50,42,https://cdn.example.com/tote-nat.jpg
+classic-canvas-tote,,Color,Navy,TOTE-NVY-02,4006381333931,28.00,35.00,11.50,18,https://cdn.example.com/tote-nvy.jpg
+classic-canvas-tote,,,,,,,,,,https://cdn.example.com/tote-lifestyle.jpg
+merino-beanie,Merino Wool Beanie,Size,One Size,BEAN-01,036000291452,24.50,32.00,9.80,0,https://cdn.example.com/beanie.jpg

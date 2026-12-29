@@ -1,0 +1,7 @@
+﻿Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Barcode,Variant Price,Variant Compare At Price,Cost per item,Variant Inventory Qty,Image Src
+classic-canvas-tote,Classic Canvas Tote,Color,Natural,TOTE-NAT-01,1.23457E+11,28.00,35.00,11.50,42,https://cdn.example.com/tote-nat.jpg
+classic-canvas-tote,,Color,Navy,TOTE-NVY-02,36000291452,0.00,35.00,11.50,15,https://cdn.example.com/tote-nvy.jpg
+classic-canvas-tote,,Color,Navy,TOTE-NAT-01,036000291452,-12.00,35.00,11.50,-5,C:\Users\vendor\Pictures\navy.jpg
+merino-beanie,"Merino Wool Beanie — CafÃ© Edition",Size,One Size,BEAN-01,4006381333931,"19,95",15.00,25.00,,
+wireless-charger,"=HYPERLINK(""http://malicious.example"",""Fast Charger"")",Color,Black,CHG-BLK-01,123456789019,39.99,49.99,14.00,12.5,https://cdn.example.com/charger.jpg
+broken-row-item,Unquoted, comma breaks column alignment,Size,M,BRK-01,036000291452,18.00,24.00,8.00,10,https://cdn.example.com/brk.jpg
