@@ -102,6 +102,7 @@ If your Shopify merchandising or operations team wants to check and clean suppli
 
 - **Free Browser-Local Preflight & Cleaner**: [RowLatch Free CSV & Excel Checker](https://rowlatch.crisplo.com/free-csv-check?utm_source=github&utm_medium=oss&utm_campaign=shopify_csv_preflight)
 - **Full Shopify Safe Sync App & Rollback**: [RowLatch Homepage](https://rowlatch.crisplo.com/?utm_source=github&utm_medium=oss&utm_campaign=shopify_csv_preflight)
+- **Quick-Reference Cheat Sheet & One-Liners (Gist)**: [Shopify & WooCommerce CSV Import Error Cheat Sheet](https://gist.github.com/ww1049282751/7882a73d58c7727f1406aec497f3e364)
 
 ---
 
