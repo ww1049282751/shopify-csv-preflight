@@ -1,0 +1,8 @@
+Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price,Variant Inventory Qty,Image Src
+field-chore-jacket,Organic Duck Canvas Chore Jacket,Size,M,FCJ-TAN-M,128.00,16,C:\Users\supplier\Desktop\catalog\chore-jacket-tan.jpg
+trail-rain-shell,3-Layer Waterproof Trail Shell,Size,L,TRS-OLV-L,185.00,11,/uploads/2026/trail-shell-olive.png
+linen-camp-shirt,Relaxed Linen Camp Collar Shirt,Size,M,LCS-WHT-M,68.00,24,https://drive.google.com/file/d/1A2B3C4D5E6F7G8H9/view?usp=sharing
+suede-chelsea-boot,Goodyear-Welted Suede Chelsea Boot,Size,10,SCB-BRN-10,220.00,7,https://www.dropbox.com/s/9x8y7z6w5v4u/chelsea-boot.jpg?dl=0
+cotton-oxford-shirt,Brushed Oxford Button-Down,Size,S,COS-BLU-S,74.00,19,https://cdn.example.com/shirts/oxford blue front.jpg
+merino-ankle-socks,Cushioned Merino Ankle Socks,Size,M,MAS-GRY-M,18.00,90,http://localhost:3000/assets/socks-grey.jpg
+everyday-card-holder,Full-Grain Leather Card Holder,Color,Espresso,ECH-ESP-OS,36.00,40,

@@ -7,6 +7,10 @@ const EU_DECIMAL_RE = /^-?\d{1,3}(?:\.\d{3})*,\d{1,2}$|^-?\d+,\d{1,2}$/;
 const US_PRICE_RE = /^[$£€¥]?\s*-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,4})?$/;
 const FORMULA_TRIGGER_RE = /^[=+\-@\t\r]/;
 const HTTP_URL_RE = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
+const UNREACHABLE_IMAGE_HOST_RE =
+  /^https?:\/\/(?:localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|[^/\s]+\.(?:local|internal|localhost|invalid))(?::\d+)?(?:\/|$)/i;
+const CLOUD_VIEWER_IMAGE_RE =
+  /^https?:\/\/(?:drive\.google\.com\/file\/d\/|www\.dropbox\.com\/s\/[^\s]*[?&]dl=0\b|www\.dropbox\.com\/scl\/fi\/[^\s]*[?&]dl=0\b)/i;
 
 const COLUMN_ALIASES = {
   handle: ["handle", "product handle", "slug"],
@@ -35,6 +39,9 @@ const COLUMN_ALIASES = {
     "stock quantity",
   ],
   image: ["image src", "variant image", "images", "image url", "main image"],
+  option1Name: ["option1 name", "attribute 1 name"],
+  option2Name: ["option2 name", "attribute 2 name"],
+  option3Name: ["option3 name", "attribute 3 name"],
   option1: ["option1 value", "attribute 1 value(s)"],
   option2: ["option2 value", "attribute 2 value(s)"],
   option3: ["option3 value", "attribute 3 value(s)"],
@@ -157,6 +164,10 @@ export function runPreflight(input, options = {}) {
   const seenVariantKeys = new Map(); // handle|opt1|opt2|opt3 -> row
   const handleHasImage = new Map(); // handle -> boolean
   const handleFirstRow = new Map(); // handle -> rowNumber
+  const handleOptions = new Map(); // handleLower -> { opt1Name, opt2Name, opt3Name }
+  const seenHandleOrder = new Set(); // handles already closed by switching to another handle
+  let activeHandleLower = null;
+  const nonContiguousReported = new Set();
 
   const numericColumns = new Set(
     [cols.price, cols.salePrice, cols.compareAtPrice, cols.cost, cols.inventory].filter(Boolean)
@@ -171,6 +182,7 @@ export function runPreflight(input, options = {}) {
     const barcode = cols.barcode ? (map[cols.barcode] || "").trim() : "";
 
     if (handle) {
+      const handleLower = handle.toLowerCase();
       if (!handleFirstRow.has(handle)) {
         handleFirstRow.set(handle, row);
         handleHasImage.set(handle, false);
@@ -178,6 +190,35 @@ export function runPreflight(input, options = {}) {
       for (const imgCol of cols.imageColumns) {
         if ((map[imgCol] || "").trim()) {
           handleHasImage.set(handle, true);
+        }
+      }
+
+      // Detect non-contiguous Shopify Handle blocks (causes silent variant overwrite/drop)
+      if (platform === "shopify") {
+        if (activeHandleLower !== null && activeHandleLower !== handleLower) {
+          seenHandleOrder.add(activeHandleLower);
+        }
+        if (seenHandleOrder.has(handleLower) && !nonContiguousReported.has(handleLower)) {
+          nonContiguousReported.add(handleLower);
+          issues.push({
+            code: "NON_CONTIGUOUS_HANDLE",
+            category: "duplicates",
+            severity: "error",
+            row,
+            column: cols.handle,
+            value: handle,
+            message: `Handle '${handle}' reappears after another product's rows (first seen on line ${handleFirstRow.get(handle)}). Shopify requires all variants of a product Handle to be grouped in consecutive rows—non-contiguous rows cause silent variant overwrites or dropped options.`,
+            fix: "Sort or group all rows sharing the same Handle contiguously before importing into Shopify.",
+          });
+        }
+        activeHandleLower = handleLower;
+
+        if (!handleOptions.has(handleLower)) {
+          handleOptions.set(handleLower, {
+            opt1Name: cols.option1Name ? (map[cols.option1Name] || "").trim() : "",
+            opt2Name: cols.option2Name ? (map[cols.option2Name] || "").trim() : "",
+            opt3Name: cols.option3Name ? (map[cols.option3Name] || "").trim() : "",
+          });
         }
       }
     }
@@ -376,6 +417,49 @@ export function runPreflight(input, options = {}) {
       const opt1 = cols.option1 ? (map[cols.option1] || "").trim().toLowerCase() : "";
       const opt2 = cols.option2 ? (map[cols.option2] || "").trim().toLowerCase() : "";
       const opt3 = cols.option3 ? (map[cols.option3] || "").trim().toLowerCase() : "";
+
+      if (platform === "shopify") {
+        const declared = handleOptions.get(handle.toLowerCase());
+        if (declared) {
+          if (declared.opt1Name && !opt1 && cols.option1) {
+            issues.push({
+              code: "MISSING_OPTION_VALUE",
+              category: "duplicates",
+              severity: "error",
+              row,
+              column: cols.option1,
+              value: `${handle} (${declared.opt1Name}: blank)`,
+              message: `Parent product '${handle}' declares Option1 Name '${declared.opt1Name}', but this variant row has a blank Option1 Value. Shopify will reject or silently drop this variant.`,
+              fix: `Fill in a non-empty Option1 Value for '${declared.opt1Name}' (or 'Default Title' for single-variant products).`,
+            });
+          }
+          if (declared.opt2Name && !opt2 && cols.option2) {
+            issues.push({
+              code: "MISSING_OPTION_VALUE",
+              category: "duplicates",
+              severity: "error",
+              row,
+              column: cols.option2,
+              value: `${handle} (${declared.opt2Name}: blank)`,
+              message: `Parent product '${handle}' declares Option2 Name '${declared.opt2Name}', but this variant row has a blank Option2 Value.`,
+              fix: `Fill in Option2 Value for '${declared.opt2Name}' on every variant row under '${handle}'.`,
+            });
+          }
+          if (declared.opt3Name && !opt3 && cols.option3) {
+            issues.push({
+              code: "MISSING_OPTION_VALUE",
+              category: "duplicates",
+              severity: "error",
+              row,
+              column: cols.option3,
+              value: `${handle} (${declared.opt3Name}: blank)`,
+              message: `Parent product '${handle}' declares Option3 Name '${declared.opt3Name}', but this variant row has a blank Option3 Value.`,
+              fix: `Fill in Option3 Value for '${declared.opt3Name}' on every variant row under '${handle}'.`,
+            });
+          }
+        }
+      }
+
       if (opt1 || opt2 || opt3) {
         const variantKey = `${handle.toLowerCase()}|${opt1}|${opt2}|${opt3}`;
         if (seenVariantKeys.has(variantKey)) {
@@ -460,7 +544,29 @@ export function runPreflight(input, options = {}) {
             column: imgCol,
             value: u.slice(0, 60),
             message: "Invalid image URL (must be a publicly reachable http:// or https:// URL without spaces).",
-            fix: "Replace local file paths or broken links with a valid HTTPS image URL.",
+            fix: "Replace local file paths, relative paths, or unencoded spaces with a valid HTTPS image URL.",
+          });
+        } else if (UNREACHABLE_IMAGE_HOST_RE.test(u)) {
+          issues.push({
+            code: "IMAGE_URL_UNREACHABLE_HOST",
+            category: "media_inventory",
+            severity: "error",
+            row,
+            column: imgCol,
+            value: u.slice(0, 60),
+            message: "Image URL points to localhost, a private IP, or a non-public host. Shopify/WooCommerce servers will fail to fetch it (404 / connection refused).",
+            fix: "Host the image on a public CDN or Shopify Files and update Image Src to the public HTTPS URL.",
+          });
+        } else if (CLOUD_VIEWER_IMAGE_RE.test(u)) {
+          issues.push({
+            code: "IMAGE_URL_NOT_DIRECT_DOWNLOAD",
+            category: "media_inventory",
+            severity: "error",
+            row,
+            column: imgCol,
+            value: u.slice(0, 60),
+            message: "Image URL is a Google Drive / Dropbox HTML preview page rather than a direct image file. Shopify's image fetcher receives HTML instead of JPEG/PNG and drops the image.",
+            fix: "Use a direct image CDN link (or change Dropbox ?dl=0 to ?raw=1; upload Google Drive images to Shopify Files).",
           });
         }
       }

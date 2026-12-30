@@ -1,0 +1,5 @@
+Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Price,Cost per item,Variant Inventory Qty,Variant Barcode,Image Src
+nordic-pour-over-kettle,Nordic Gooseneck Pour-Over Kettle 800ml,Color,Matte Black,NPK-BLK-800,64.00,28.50,42,1.23457E+11,https://cdn.example.com/images/kettle-black.jpg
+nordic-pour-over-kettle,,Color,Brushed Steel,NPK-STL-800,64.00,28.50,19,36000291452,https://cdn.example.com/images/kettle-steel.jpg
+organic-matcha-tin-50g,Ceremonial Matcha Tin 50g,Title,Default Title,8.91E+12,29.50,11.20,85,1234567895,https://cdn.example.com/images/matcha-50g.jpg
+ceramic-dripper-v60,Ribbed Ceramic Coffee Dripper,Size,02 (2-4 Cups),CD-V60-02,24.00,9.80,60,036000291459,https://cdn.example.com/images/dripper-02.jpg

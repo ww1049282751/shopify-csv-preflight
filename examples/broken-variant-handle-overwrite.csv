@@ -1,0 +1,7 @@
+Handle,Title,Option1 Name,Option1 Value,Option2 Name,Option2 Value,Variant SKU,Variant Price,Variant Inventory Qty,Image Src
+merino-crew-sweater,Heavyweight Merino Crewneck Sweater,Color,Navy,Size,S,MCS-NVY-S,98.00,14,https://cdn.example.com/apparel/merino-navy.jpg
+merino-crew-sweater,,Color,Navy,Size,M,MCS-NVY-M,98.00,22,https://cdn.example.com/apparel/merino-navy.jpg
+canvas-tote-bag,Waxed Canvas Market Tote,Color,Olive,,,CTB-OLV-OS,44.00,35,https://cdn.example.com/bags/tote-olive.jpg
+merino-crew-sweater,,Color,Navy,Size,M,MCS-NVY-M,98.00,18,https://cdn.example.com/apparel/merino-navy.jpg
+merino-crew-sweater,,Color,,Size,L,MCS-NVY-L,98.00,9,https://cdn.example.com/apparel/merino-navy.jpg
+,Orphan Variant Without Parent Handle,Color,Black,Size,XL,MCS-BLK-XL,98.00,6,https://cdn.example.com/apparel/merino-black.jpg

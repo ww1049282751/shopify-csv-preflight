@@ -120,3 +120,78 @@ test("CLI outputs valid JSON and proper exit codes", () => {
   assert.equal(brokenJson.passed, false);
   assert.ok(brokenJson.errorCount >= 10);
 });
+
+test("All 5 examples/ fixtures trigger expected domain diagnostics", () => {
+  const cases = [
+    {
+      file: "examples/excel-scientific-notation-1.23E+11-barcodes.csv",
+      expected: [
+        "BARCODE_SCIENTIFIC_NOTATION",
+        "BARCODE_LEADING_ZERO_LOST",
+        "SKU_SCIENTIFIC_NOTATION",
+        "BARCODE_INVALID_CHECKSUM",
+      ],
+    },
+    {
+      file: "examples/european-comma-decimal-prices.csv",
+      expected: [
+        "SEMICOLON_DELIMITER_DETECTED",
+        "PRICE_EU_COMMA_DECIMAL",
+        "PRICE_ZERO",
+        "PRICE_COMPARE_BELOW_SALE",
+        "PRICE_BELOW_COST",
+      ],
+    },
+    {
+      file: "examples/utf8-bom-garbled-umlauts.csv",
+      expected: ["UTF8_BOM_DETECTED", "MOJIBAKE_DETECTED", "MALFORMED_QUOTE"],
+    },
+    {
+      file: "examples/broken-variant-handle-overwrite.csv",
+      expected: [
+        "NON_CONTIGUOUS_HANDLE",
+        "DUPLICATE_VARIANT_OPTIONS",
+        "DUPLICATE_SKU",
+        "MISSING_OPTION_VALUE",
+        "MISSING_HANDLE",
+      ],
+    },
+    {
+      file: "examples/missing-image-src-404.csv",
+      expected: [
+        "INVALID_IMAGE_URL",
+        "IMAGE_URL_NOT_DIRECT_DOWNLOAD",
+        "IMAGE_URL_UNREACHABLE_HOST",
+        "MISSING_PRODUCT_IMAGE",
+      ],
+    },
+  ];
+
+  for (const c of cases) {
+    const buf = fs.readFileSync(path.join(ROOT, c.file));
+    const report = runPreflight(buf, { filename: c.file });
+    const codes = new Set(report.issues.map((i) => i.code));
+    for (const code of c.expected) {
+      assert.ok(codes.has(code), `Expected ${code} in ${c.file}, got: ${[...codes].join(", ")}`);
+    }
+  }
+});
+
+test("CLI supports scanning an entire directory (examples/) in batch mode", () => {
+  const cliPath = path.join(ROOT, "bin/cli.mjs");
+  let exitCode = 0;
+  let out = "";
+  try {
+    execFileSync(process.execPath, [cliPath, path.join(ROOT, "examples"), "--json"], {
+      encoding: "utf8",
+    });
+  } catch (err) {
+    exitCode = err.status;
+    out = err.stdout;
+  }
+  assert.equal(exitCode, 1);
+  const batch = JSON.parse(out);
+  assert.equal(batch.totalFiles, 5);
+  assert.equal(batch.failedFiles, 5);
+  assert.equal(batch.passed, false);
+});
